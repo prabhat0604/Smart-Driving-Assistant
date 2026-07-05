@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Drive Admin - Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>Smart Drive Admin</h2>
+        <a href="index.html">📊 Dashboard</a>
+        <a href="drivers.html">🚗 Drivers</a>
+        <a href="alerts.html">🚨 Alerts</a>
+    </div>
+
+    <div class="main-content">
+        <h1>Fleet Dashboard</h1>
+
+        <div class="stats-grid">
+            <div class="card stat-card">
+                <p>Active Drivers</p>
+                <h3 id="activeCount">0</h3>
+            </div>
+            <div class="card stat-card">
+                <p>Total Alerts Today</p>
+                <h3 id="alertCount">0</h3>
+            </div>
+            <div class="card stat-card">
+                <p>Average Safety Score</p>
+                <h3 id="avgScore">0</h3>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Recent Emergencies (SOS)</h2>
+            <table id="emergencyTable">
+                <thead>
+                    <tr>
+                        <th>Driver</th>
+                        <th>Location</th>
+                        <th>Time</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Data will be injected here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="js/firebase.js"></script>
+    <script>
+        // Dashboard logic
+        const emergencyTable = document.querySelector('#emergencyTable tbody');
+
+        // Listen for emergencies
+        database.ref('emergencies').limitToLast(5).on('value', snapshot => {
+            emergencyTable.innerHTML = '';
+            snapshot.forEach(child => {
+                const data = child.val();
+                const row = `<tr>
+                    <td>${data.driverId}</td>
+                    <td><a href="https://www.google.com/maps/search/?api=1&query=${data.location}" target="_blank">View on Map</a></td>
+                    <td>${formatTime(data.timestamp)}</td>
+                    <td><span class="badge badge-danger">RESPOND</span></td>
+                </tr>`;
+                emergencyTable.insertAdjacentHTML('afterbegin', row);
+            });
+        });
+
+        // Update Stats
+        database.ref('drivers').on('value', snapshot => {
+            document.getElementById('activeCount').innerText = snapshot.numChildren();
+            let totalScore = 0;
+            snapshot.forEach(child => { totalScore += child.val().score; });
+            document.getElementById('avgScore').innerText = Math.round(totalScore / snapshot.numChildren()) || 0;
+        });
+
+        database.ref('alerts').on('value', snapshot => {
+            document.getElementById('alertCount').innerText = snapshot.numChildren();
+        });
+    </script>
+</body>
+</html>

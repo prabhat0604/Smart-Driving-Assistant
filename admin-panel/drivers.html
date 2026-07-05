@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Drive Admin - Drivers</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>Smart Drive Admin</h2>
+        <a href="index.html">📊 Dashboard</a>
+        <a href="drivers.html">🚗 Drivers</a>
+        <a href="alerts.html">🚨 Alerts</a>
+    </div>
+
+    <div class="main-content">
+        <h1>Driver Monitoring</h1>
+
+        <div class="card">
+            <h2>Active Fleet</h2>
+            <table id="driversTable">
+                <thead>
+                    <tr>
+                        <th>Driver Name</th>
+                        <th>Safety Score</th>
+                        <th>Current Speed</th>
+                        <th>Status</th>
+                        <th>Last Updated</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Data injected here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="js/firebase.js"></script>
+    <script>
+        const driversTable = document.querySelector('#driversTable tbody');
+
+        database.ref('drivers').on('value', snapshot => {
+            driversTable.innerHTML = '';
+            snapshot.forEach(child => {
+                const data = child.val();
+                const scoreClass = data.score > 80 ? 'badge-success' : (data.score > 50 ? 'badge-warning' : 'badge-danger');
+
+                const row = `<tr>
+                    <td><strong>${data.name}</strong></td>
+                    <td><span class="badge ${scoreClass}">${data.score}</span></td>
+                    <td>${Math.round(data.currentSpeed)} km/h</td>
+                    <td><span class="badge ${data.status === 'ACTIVE' ? 'badge-success' : ''}">${data.status}</span></td>
+                    <td>${formatTime(data.lastUpdate)}</td>
+                </tr>`;
+                driversTable.insertAdjacentHTML('beforeend', row);
+            });
+        });
+    </script>
+</body>
+</html>

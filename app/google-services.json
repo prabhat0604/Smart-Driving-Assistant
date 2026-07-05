@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "801221675142",
+    "project_id": "smart-driving-assistant-13e11",
+    "storage_bucket": "smart-driving-assistant-13e11.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:801221675142:android:e2a8c182ea8e409dc12907",
+        "android_client_info": {
+          "package_name": "com.example.smartdrivingassistant"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCfWDZfXjkbyAFdaGYsgPZ3JA9CPKUWQjg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
